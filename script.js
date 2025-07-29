@@ -583,7 +583,7 @@ const projectData = {
             'images/Projects/fs_3.jpg',
             'images/Projects/fs_4.jpg',
         ],
-        youtube: 'https://www.youtube.com/watch?v=BUoqRgV8FUE?autoplay=1&mute=1&rel=0',
+        youtube: 'https://www.youtube.com//embed/BUoqRgV8FUE?autoplay=1&mute=1&rel=0',
         links: {
             website: 'https://store.steampowered.com/app/2859900/FIRESKY/',
             appstore: null,
