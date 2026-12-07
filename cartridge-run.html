@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio Village · Abhishek Roy</title>
+<style>
+@font-face{font-family:Silkscreen;src:url('vendor/Silkscreen-Regular.ttf') format('truetype');font-display:swap}
+:root{color-scheme:dark;--night:#141827;--ink:#202639;--panel:#2b344b;--edge:#667391;--paper:#fff0cf;--gold:#f3c875;--mint:#a9d5ad;--muted:#bdc8d7;--pixel:Silkscreen,monospace;--body:system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--paper);background:radial-gradient(ellipse at 50% 12%,#30364c,transparent 64%),repeating-linear-gradient(135deg,transparent 0 7px,#ffffff03 7px 8px),var(--night);font:16px/1.5 var(--body);min-height:100vh}
+main{max-width:1100px;margin:auto;padding:0 clamp(8px,2.4vw,32px) 42px}header,.hud,.media-bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:18px 0;border-bottom:2px solid #495269}header h1{display:flex;align-items:center;gap:10px;font:14px var(--pixel)}header img{width:32px;height:32px;object-fit:cover;border:2px solid var(--gold);box-shadow:2px 2px var(--night)}
+a{color:var(--mint);text-underline-offset:4px}header a{font:12px var(--pixel)}
+header h1{font:inherit;margin:0}
+#help{margin:12px 0;color:var(--muted);font-size:14px}kbd{font:12px monospace;font-weight:bold;background:var(--panel);color:var(--paper);padding:2px 5px;border:1px solid #68738b;border-bottom-width:2px}
+.game-frame,#directory,#media-dialog{border:2px solid var(--edge);box-shadow:0 0 0 2px #111522,4px 5px #0d1120;background:var(--ink)}
+.hud{padding:9px 13px;background:var(--panel);border-bottom:2px solid var(--night);font:clamp(10px,1.5vw,14px)/1.3 var(--pixel)}
+#location{display:flex;align-items:center;gap:9px}#location:before{content:'';display:block;width:8px;height:8px;background:var(--gold);box-shadow:inset -2px -2px #c28357;transform:rotate(45deg)}#progress{font:600 clamp(10px,1.6vw,13px)/1.3 monospace;color:var(--mint);text-align:right}
+.scene{position:relative}#town{position:relative;aspect-ratio:360/210;background:#8eae7a;isolation:isolate;overflow:hidden;touch-action:none;user-select:none}canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+#home-portrait{pointer-events:none;position:absolute;left:46.4%;top:24.3%;width:7.2%;aspect-ratio:1;object-fit:cover;border:2px solid #e4b684;outline:2px solid #594644;box-shadow:2px 3px #805645}
+#signs{position:absolute;inset:0;overflow:hidden;pointer-events:none}.office{position:absolute;transform:translate(-50%,-115%);max-width:26%;padding:2px 4px;pointer-events:none;text-align:center;background:var(--ink);color:var(--paper);border:1px solid #8694a5;font:600 clamp(9px,1.35vw,13px)/1.12 monospace}.exhibit{transform:translate(-50%,-100%);max-width:25%}
+.office.entrance-sign{max-width:none;white-space:nowrap;background:#614641;border:2px solid #372f39;border-top-color:#d3a36e;box-shadow:inset 0 -2px #493842,1px 2px #344b42;font:clamp(8px,1.24vw,12px)/1.15 var(--pixel);padding:3px 4px}
+.entrance-sign:after{content:'';position:absolute;top:100%;left:calc(50% - 2px);width:4px;height:5px;background:#855d49;border-right:2px solid #493842}
+.monitor{position:absolute;top:27.14%;width:4.72%;height:5.24%;object-fit:cover;pointer-events:none;image-rendering:pixelated}
+.contact-icons{position:absolute;right:3%;bottom:13%;display:flex;gap:4px}.contact-icons a,#media-open,#media-dialog button{background:var(--panel);color:var(--paper);border:2px solid var(--edge);box-shadow:2px 2px var(--night);cursor:pointer}.contact-icons a{display:grid;place-items:center;width:clamp(25px,4vw,36px);aspect-ratio:1;text-decoration:none;font:bold 17px system-ui}
+#note{position:absolute;z-index:2;bottom:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(445px,96%);padding:9px 13px;background:var(--ink);border:3px double var(--gold);box-shadow:3px 3px #141827;pointer-events:none;font:14px/1.35 var(--body)}
+#note strong,#note small{display:block}#note strong{font:12px/1.4 var(--pixel);color:var(--gold)}#note small{font:600 12px/1.5 monospace;color:var(--mint)}
+#directory{margin:16px 0;padding:0 14px}summary{cursor:pointer;color:var(--paper);font:13px/1.4 var(--pixel);padding:11px 0}summary::marker{color:var(--gold)}#list details{border-top:1px solid #535e75}#list article{border-left:2px solid var(--edge);padding-left:12px;margin:12px 0 18px}#list h3,#list p{margin:4px 0}#list small{color:var(--mint)}
+#media-open{pointer-events:auto;float:left;margin-right:9px;padding:2px;font:11px monospace}#media-open img{display:block;width:74px;height:42px;object-fit:cover}
+#media-dialog{width:min(660px,94vw);max-height:90vh;color:var(--paper);padding:15px;border-color:var(--gold)}#media-dialog::backdrop{background:#0d1021d9}.media-bar{flex-wrap:wrap}#media-title{font:18px/1.3 var(--pixel);margin:0;color:var(--gold)}
+#media-dialog button{font:12px var(--pixel);min-height:38px;padding:4px 10px}#media-dialog button:disabled{opacity:.45}#media-stage{margin:12px 0;background:var(--night)}#media-stage :is(img,iframe,video){display:block;width:100%;aspect-ratio:16/9;max-height:55vh;object-fit:contain;border:0}
+#media-source{font-size:13px}a:hover,summary:hover{color:var(--gold)}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}[hidden]{display:none!important}
+@media(max-width:550px){header{padding:12px 0}header h1{font-size:11px}header a{font-size:10px}.hud{padding:8px}#note{bottom:4px;max-width:96%;padding:5px 8px;font-size:12px;line-height:1.25}#note strong{font-size:10px}#note small{font-size:10px}#directory{margin-top:12px}.office.entrance-sign{padding:2px;font-family:monospace;font-weight:bold;font-size:10px}}
+.skill-plaque{position:absolute;transform:translate(-50%,-50%);font:clamp(9px,1.5vw,15px)/1 var(--pixel);letter-spacing:.02em;color:#fff0cf;pointer-events:none}
+.skill-sheet{margin:0;padding:6px 14px 12px;color:var(--paper)}
+.skill-sheet div{display:grid;grid-template-columns:minmax(77px,20%) 1fr;align-items:baseline;gap:12px;padding:7px 0;border-top:1px solid #465368}
+.skill-sheet dt{font:11px/1.5 var(--pixel);color:var(--mint)}.skill-sheet dd{margin:0;font:14px/1.45 var(--body)}
+#location,.exit-label{font:700 13px/1.3 ui-monospace,Consolas,monospace}
+.exit-label{position:absolute;inset-inline:0;bottom:1.5%;width:fit-content;margin:auto;padding:2px 7px;color:#fff0cf;background:#202639;pointer-events:none}
+.exit-label.home-exit{bottom:10%}
+</style></head>
+<body><main><header><h1><img src="images/profile.jpg" alt="">Abhishek Roy</h1><a href="index.html">Full portfolio ↗</a></header>
+<p id="help">Walk through a doorway with <kbd>WASD</kbd> or the arrow keys. On touchscreens, drag to walk.</p>
+<div class="game-frame"><div class="hud"><span id="location">Town square</span><output id="progress">0 / 5 places explored</output></div>
+<div class="scene"><div id="town" tabindex="0" role="group" aria-label="Walkable portfolio village" aria-describedby="help"><canvas id="screen" aria-hidden="true"></canvas><img id="home-portrait" src="images/profile.jpg" alt="Framed portrait of Abhishek Roy" hidden></div><aside id="note" aria-live="polite" hidden><strong></strong><small></small><span></span></aside></div></div>
+<details id="directory"><summary>Portfolio directory</summary><div id="list"></div></details>
+<dialog id="media-dialog" aria-labelledby="media-title"><div class="media-bar"><h2 id="media-title"></h2><form method="dialog"><button autofocus>Close</button></form></div><div id="media-stage"></div><div class="media-bar"><button id="media-prev">Previous</button><output id="media-count"></output><button id="media-next">Next</button></div><a id="media-source" target="_blank" rel="noopener" hidden>Open original video ↗</a></dialog>
+</main><script src="project-data.js"></script><script src="vendor/three-0.160.0.min.js"></script><script>
+'use strict';
+const offices = [
+ {name:'Wipro Technologies', role:'Project Engineer', period:'Oct 2018 – Jan 2020', city:'Pune', roof:'#a75650', duties:['Built interactive VR walkthroughs of real estate in Unity and Unreal Engine.','Designed navigation for property showcases and client presentations.']},
+ {name:'BiswaGames', role:'Senior Game Programmer', period:'Jan 2020 – Dec 2021', city:'Kolkata', roof:'#53617c', duties:['Researched and implemented Unity, Unreal Engine, and JavaScript technologies.','Worked with cross-platform devices and plugins for Unity, Android, and iOS.','Established coding standards to improve team productivity and maintainability.']},
+ {name:'JuegoStudio', role:'Senior Programmer', period:'Dec 2021 – Feb 2023', city:'Bangalore', roof:'#59845f', duties:['Led Unity mobile app and game development from concept through deployment.','Integrated third-party SDKs and APIs for app features and monetization.']},
+ {name:'PTWI', role:'Game Programmer', period:'Feb 2023 – Dec 2023', city:'Bangalore', roof:'#626085', duties:['Built multiplayer features and custom matchmaking with Unreal Engine C++ and AWS GameLift.','Delivered game features and optimized mobile and PC performance with cross-functional teams.','Resolved critical production issues affecting gameplay stability.']},
+ {name:'G4Game', role:'Senior Game Programmer', period:'Dec 2023 – Oct 2024', city:'Remote', roof:'#3d665a', duties:['Mentored developers and guided engineering across game genres and platforms.','Built multiplayer systems with Unreal Engine C++, Unity, and PlayFab, and optimized custom netcode.']},
+ {name:'Mayabious Arts', role:'Game Developer', period:'Nov 2024 – Present', city:'Kolkata', roof:'#a75650', duties:['Develop interactive architectural visualizations in Unreal Engine.','Build VR simulations of electrical appliances with real-time interaction.','Optimize web and mobile performance while preserving visual quality.']}
+];
+const W=360,H=210, town=document.querySelector('#town'), note=document.querySelector('#note');
+const picture=document.createElement('canvas');picture.width=W;picture.height=H;
+const brush=picture.getContext('2d'), visited=new Set(), held=new Set();
+let facing='down';
+let x=180,y=135,walking=false,clock=0,previous=0,near=-1;
+const buildings=[
+ {name:'Experience',roof:'#a75650',entries:offices.map(o=>({name:o.name,meta:o.role+' · '+o.period+' · '+o.city,text:o.duties[0],details:o.duties}))},
+ {name:'Projects',roof:'#437b95',entries:[
+ {
+  "name": "VegaMetal Structures",
+  "meta": "",
+  "text": "Ecommerce constructing building site built with Three.js, where users can choose and customize buildings to their needs.",
+  "id": "vega-metal-structures",
+  "image": "images/Projects/Vega_0.png"
+ },
+ {
+  "name": "Astral 3D",
+  "meta": "",
+  "text": "A Unity and Android app using C# and Java to stimulate thought and relaxation through immersive 3D visuals for meditation.",
+  "id": "astral-3d-visualizer",
+  "image": "images/Projects/AST_1.png"
+ },
+ {
+  "name": "JoGo Health",
+  "meta": "",
+  "text": "Unity game using C# and Java, enabling neuromuscular patients to play games using muscle contractions from Shimmer wearable devices.",
+  "id": "jogo-health",
+  "image": "images/Projects/JO_0.png"
+ },
+ {
+  "name": "VizIT",
+  "meta": "",
+  "text": "A Unity and C# survey app to log and scan market products via serial numbers and barcodes, analyzing data for insights.",
+  "id": "vizit-app",
+  "image": "images/Projects/Vizit_3.png"
+ },
+ {
+  "name": "Word Mason",
+  "meta": "",
+  "text": "A 2D Tetris-style puzzle game in Unity and C#, where players form words in multiple languages to score points.",
+  "id": "word-mason",
+  "image": "images/Projects/WM_0.png"
+ },
+ {
+  "name": "Maze Bomber",
+  "meta": "",
+  "text": "An underwater maze game where players protect the fish queen across 50 levels.",
+  "id": "mazebomber",
+  "image": "images/Projects/MB_3.png"
+ },
+ {
+  "name": "Titans v/s Mutants",
+  "meta": "",
+  "text": "A 3D multiplayer VR fighting game in Unreal Engine 4 and C++ with PvP, featuring mythical gods with hand- and head-tracking ability systems.",
+  "id": "titans-vs-mutants",
+  "image": "images/Projects/TVM_0.png"
+ },
+ {
+  "name": "Let's Go See",
+  "meta": "",
+  "text": "Let's Go See is an entertaining, educational and inspirational brand, designed to bring learning to life through fun, adventure, and discovery!",
+  "id": "lets-go-see",
+  "image": "images/Projects/lgs_3.png"
+ },
+ {
+  "name": "Rotate3d",
+  "meta": "",
+  "text": "A 3D rhythmic endless runner in Unreal Engine 4 and C++, where players dodge obstacles synchronized with music beats.",
+  "id": "rotate3d",
+  "image": "images/Projects/r3d_0.jpg"
+ },
+ {
+  "name": "Boomheads",
+  "meta": "",
+  "text": "A Bomberman-style deathmatch game in Unreal Engine 5 and C++ with multiplayer, featuring coin collection and player elimination.",
+  "id": "boomheads",
+  "image": "images/Projects/BH_0.png"
+ },
+ {
+  "name": "MStar",
+  "meta": "",
+  "text": "A multiplayer MMORPG in Unreal Engine 5 and C++, with character customization, dance events, and social interactions like marriage.",
+  "id": "mobile-star-dancing",
+  "image": "images/Projects/MS_2.png"
+ },
+ {
+  "name": "Fire Sky",
+  "meta": "",
+  "text": "FIRESKY is a multiplayer action RPG with strategic PVP and card collection elements.",
+  "id": "firesky",
+  "image": "images/Projects/fs_0.jpg"
+ },
+ {
+  "name": "Zomborgs",
+  "meta": "",
+  "text": "A multiplayer Street Fighter-style game in Unity and C#, with advanced leveling, tournaments, combos, and unique character movesets.",
+  "id": "zomborgs",
+  "image": "images/Projects/zb_4.jpg"
+ },
+ {
+  "name": "Casino VR",
+  "meta": "",
+  "text": "A VR multiplayer casino game in Unity and C#, featuring Blackjack, Poker, Slots, and EU Roulette with avatar customization and MMO elements.",
+  "id": "casino-vr",
+  "image": "images/Projects/casvr_1.jpg"
+ },
+ {
+  "name": "AR VR MR",
+  "meta": "",
+  "text": "Interactive hololense showcases for medical and archviz projects",
+  "id": "Hololense",
+  "image": "images/Projects/MR_1.jpg"
+ },
+ {
+  "name": "CHARISMA VR",
+  "meta": "",
+  "text": "Series of game to simulation like claw machine, music game, interactive dart game",
+  "id": "charisma",
+  "image": "images/Projects/CH_0.png"
+ },
+ {
+  "name": "DTC Diagnostic",
+  "meta": "",
+  "text": "Advance vehicle diagnostic tool for user to figuire out the detail statistics for the cars",
+  "id": "FT Diagnostic",
+  "image": "images/Projects/dtc_1.png"
+ }
+]},
+ {name:'Education',roof:'#626085',entries:[
+  {name:'Secondary',meta:'MGM High School',text:'Completed the WBBSE Madhyamik examination.'},
+  {name:'Higher Secondary',meta:'MGM High School · 2012–2014',text:'Completed higher secondary education under WBCHSE.'},
+  {name:'B.Tech in Computer Science',meta:'Narula Institute of Technology · 2014–2018',text:'Graduated with a CGPA of 7.7.'}]},
+ {name:'About Me',roof:'#a96e50',entries:[
+  {name:'Abhishek Roy',meta:'Game programmer · Kolkata, India',text:'I build games and interactive experiences in Unity and Unreal Engine for mobile, PC, and VR.'},
+  {name:'My work',meta:'Gameplay and systems',text:'My work spans multiplayer networking, performance optimization, and cross-platform development.'}]}
+];
+const doors=[{x:60,y:91},{x:180,y:83},{x:300,y:91},{x:48,y:165},{x:136,y:159}];
+const landmarks=['Experience Office','Projects Stadium','Academic School','Home · About Me','Skills practice ground'];
+const entranceSigns=['Experience','Projects','Academic','Home','Skills'];
+const practiceRoom=4;
+const stationX=i=>36+i*72;
+const trained=new Set();
+let activatedAt=0;
+const skills=[
+ ['Engines','Unity, Unreal Engine, Three.js'],
+ ['Languages','C++, C#, Java, JavaScript, Python'],
+ ['Game systems','Multiplayer networking, VR, performance optimization, cross-platform development'],
+ ['AI & web','AI, Django, FastAPI'],
+ ['DevOps','CI/CD, Linux, AWS']
+];
+buildings.push({name:'Skills',entries:skills.map(([name,text])=>({name,text}))});
+function skillSheet(){
+ const sheet=document.createElement('dl');sheet.className='skill-sheet';
+ for(const [category,tools] of skills){
+  const row=document.createElement('div'),label=document.createElement('dt'),value=document.createElement('dd');
+  label.textContent=category;value.textContent=tools;row.append(label,value);sheet.append(row);
+ }
+ return sheet;
+}
+const contactIcons=document.createElement('nav');
+contactIcons.className='contact-icons';contactIcons.setAttribute('aria-label','Social and contact');
+for(const [symbol,label,href] of [['in','LinkedIn profile','https://linkedin.com/in/aroyq'],['✉','Email Abhishek','mailto:aroy9756@gmail.com'],['☎','Call Abhishek','tel:+91-8276886958']]){
+ const link=document.createElement('a');link.textContent=symbol;link.href=href;link.title=label;link.setAttribute('aria-label',label);
+ if(href.startsWith('https:')){link.target='_blank';link.rel='noopener noreferrer'}
+ contactIcons.append(link);
+}
+town.append(contactIcons);
+const bay=100, firstBay=58;
+let room=-1,scrollX=0,marks=[];
+const signLayer=document.createElement('div');signLayer.id='signs';town.append(signLayer);
+const viewer=document.querySelector('#media-dialog'), mediaStage=document.querySelector('#media-stage');
+const mediaButton=document.createElement('button'), poster=document.createElement('img'), mediaLabel=document.createElement('b');
+mediaButton.id='media-open';mediaButton.hidden=true;poster.alt='';
+mediaButton.append(poster,mediaLabel);note.prepend(mediaButton);
+let slides=[], slide=0;
+function projectSlides(entry){
+ const data=projectData[entry.id];
+ const items=[...new Set([entry.image,...data.images])].map(src=>({kind:'image',src}));
+ const direct=data.links.website;
+ if(direct && /\.mp4(?:$|\?)/i.test(direct))items.unshift({kind:'video',src:direct,link:direct});
+ else if(data.youtube){
+  const id=new URL(data.youtube).pathname.split('/').pop();
+  items.unshift({kind:'iframe',src:'https://www.youtube-nocookie.com/embed/'+id,link:'https://www.youtube.com/watch?v='+id});
+ }
+ return items;
+}
+function renderSlide(){
+ const item=slides[slide], element=document.createElement(item.kind==='image'?'img':item.kind);
+ if(item.kind==='image')element.alt=document.querySelector('#media-title').textContent+' screenshot';
+ if(item.kind==='video'){element.controls=true;element.playsInline=true;element.poster=poster.src}
+ if(item.kind==='iframe'){element.title=document.querySelector('#media-title').textContent+' video';element.allowFullscreen=true;element.referrerPolicy='strict-origin-when-cross-origin'}
+ element.src=item.src;mediaStage.replaceChildren(element);
+ const source=document.querySelector('#media-source');source.hidden=!item.link;
+ if(item.link)source.href=item.link;else source.removeAttribute('href');
+ document.querySelector('#media-count').textContent=(item.kind==='image'?'Image':'Video')+' · '+(slide+1)+' / '+slides.length;
+ document.querySelector('#media-prev').disabled=slide===0;
+ document.querySelector('#media-next').disabled=slide===slides.length-1;
+}
+mediaButton.onclick=()=>{
+ const entry=buildings[room].entries[near];stop();slides=projectSlides(entry);slide=0;
+ document.querySelector('#media-title').textContent=entry.name;viewer.showModal();renderSlide();
+};
+document.querySelector('#media-prev').onclick=()=>{slide--;renderSlide()};
+document.querySelector('#media-next').onclick=()=>{slide++;renderSlide()};
+viewer.addEventListener('close',()=>{mediaStage.replaceChildren();town.focus({preventScroll:true})});
+
+function fill(g,x,y,w,h,color){g.fillStyle=color;g.fillRect(Math.round(x),Math.round(y),w,h)}
+function rect(x,y,w,h,color){fill(brush,x,y,w,h,color)}
+const ink='#30464c',wall='#f4d8a2',gold='#f3c875';
+function tree(cx,cy){
+ rect(cx-2,cy-4,4,8,'#805645');
+ for(const [dy,w] of [[-18,6],[-15,12],[-11,16],[-6,20]]){rect(cx-w/2,cy+dy,w,5,'#3d665a');rect(cx-w/2+2,cy+dy,w/2,3,'#59845f')}
+}
+function house(i){
+ const {x,y}=doors[i],roof=buildings[i].roof;
+ if(i===0){
+  rect(x-33,y-55,66,55,ink);rect(x-31,y-52,62,50,'#9cc7c4');
+  rect(x-35,y-56,70,4,'#53617c');rect(x+10,y-62,15,6,'#65a0ac');
+  for(let row=0;row<3;row++)for(let col=0;col<6;col++){
+   const wx=x-27+col*10,wy=y-48+row*13;
+   rect(wx,wy,7,9,'#315775');rect(wx+1,wy+1,5,5,'#9cc7c4');
+  }
+  rect(x-7,y-12,14,12,ink);rect(x-5,y-10,4,9,'#9cc7c4');rect(x+1,y-10,4,9,'#9cc7c4');
+  rect(x-12,y-15,24,3,'#53617c');return;
+ }
+ if(i===1){
+  rect(x-39,y-46,78,39,'#53617c');rect(x-36,y-43,72,33,'#a96e50');
+  rect(x-31,y-39,62,25,'#59845f');rect(x-28,y-37,56,21,'#f4d8a2');rect(x-27,y-36,54,19,'#7d9c69');
+  rect(x,y-36,1,19,'#f4d8a2');rect(x-28,y-31,5,8,'#f4d8a2');rect(x+23,y-31,5,8,'#f4d8a2');
+  for(const side of [-34,32]){rect(x+side,y-57,2,15,ink);rect(x+side-3,y-59,8,3,'#f4d8a2')}
+  for(let n=0;n<3;n++)rect(x-34,y-12+n*3,68,2,'#9284a2');
+  rect(x-6,y-10,12,11,ink);rect(x-4,y-7,8,7,'#cd9466');return;
+ }
+ rect(x-34,y-29,69,31,'#59845f');rect(x-33,y-32,66,32,ink);rect(x-31,y-30,62,28,wall);
+ for(const dx of [-29,-12,11,27])rect(x+dx,y-27,2,26,'#a96e50');
+ for(const dx of [-23,17]){rect(x+dx,y-17,8,10,ink);rect(x+dx+1,y-16,3,4,'#9cc7c4');rect(x+dx+5,y-16,2,4,'#9cc7c4')}
+ rect(x-5,y-14,10,14,ink);rect(x-4,y-13,8,12,'#805645');rect(x+1,y-7,2,2,gold);
+ rect(x+15,y-50,6,15,'#805645');rect(x+14,y-51,8,3,ink);
+ for(let row=0;row<6;row++){const w=50+row*5;rect(x-w/2,y-49+row*4,w,5,ink);rect(x-w/2+2,y-49+row*4,w-4,3,roof)}
+ rect(x-7,y,14,3,'#e4b684');
+ if(i===2){
+  rect(x-8,y-58,16,25,'#e4b684');rect(x-10,y-60,20,4,roof);
+  rect(x-5,y-55,10,10,ink);rect(x-4,y-54,8,8,'#fff0cf');rect(x,y-53,1,4,ink);rect(x,y-50,3,1,ink);
+  for(const col of [-12,10])rect(x+col,y-17,3,17,'#f4d8a2');
+ }
+}
+function pennant(x,y,c){
+ rect(x,y,1,14,ink);rect(x+1,y+1,8,4,c);rect(x+2,y+4,4,2,c);
+}
+function person(px,py,coat,stride){
+ rect(px-4,py-1,9,2,'#7d9c69');rect(px-2,py-3,2,4-stride,ink);rect(px+1,py-3,2,3+stride,ink);
+ rect(px-3,py-8,7,6,coat);rect(px-2,py-12,5,5,'#e4b684');rect(px-3,py-13,6,2,'#594644');
+}
+function outdoors(){
+ rect(0,0,W,H,'#9bb77a');
+ for(let i=0;i<260;i++){
+  const a=(i*79)%W,b=(i*47+Math.floor(i/23)*7)%H;
+  rect(a,b,3,1,'#7d9c69');rect(a+1,b-1,1,1,'#b9ca8d');
+ }
+ rect(0,0,W,12,'#30464c');
+ for(let i=0;i<26;i++)tree(i*15-6,9+(i%4)*2);
+ for(let i=0;i<24;i++)tree(i*16,19+(i%3)*3);
+ for(const d of doors.slice(0,3)){rect(d.x-8,d.y,16,128-d.y,'#e4b684');rect(d.x-6,d.y,12,128-d.y,'#f4d8a2')}
+ rect(45,163,58,10,'#f4d8a2');rect(94,128,9,44,'#f4d8a2');
+ rect(0,116,W,18,'#e4b684');rect(0,118,W,14,'#f4d8a2');
+ for(let i=0;i<35;i++){const px=i*13%W,py=120+(i*3)%10;rect(px,py,3,1,'#e4b684')}
+ rect(171,130,18,58,'#e4b684');
+ for(const lx of [90,214,327]){
+  rect(lx-2,114,7,2,'#7d9c69');rect(lx,101,2,14,'#504356');
+  rect(lx-2,98,6,6,'#504356');rect(lx-1,99,4,4,'#f3c875');
+  rect(lx,99,2,3,'#fff0cf');rect(lx-3,97,8,1,'#363748');rect(lx-1,95,4,2,'#53617c');
+ }
+ for(const px of [14,117,240,348])tree(px,104);
+ for(let i=0;i<3;i++){
+  house(i);const d=doors[i];pennant(d.x+39,d.y-14,buildings[i].roof);
+ }
+ const home=doors[3];brush.save();brush.translate(home.x,home.y);brush.scale(.64,.64);brush.translate(-home.x,-home.y);house(3);brush.restore();
+ for(let j=0;j<3;j++){const phase=(clock*.48+j/3)%1;rect(home.x+11+Math.sin(phase*4)*3,home.y-34-phase*11,2+phase*2,2,'#fff0cf')}
+ // The gap in the front fence is the entrance to the training lanes.
+ const gate=doors[practiceRoom];
+ rect(gate.x-29,gate.y-28,58,28,'#7d9c69');
+ rect(gate.x-25,gate.y-24,50,18,'#cd9466');
+ for(let lane=0;lane<3;lane++){
+  const lx=gate.x-16+lane*16;
+  rect(lx-1,gate.y-21,2,7,ink);rect(lx-3,gate.y-24,6,6,'#f4d8a2');rect(lx-1,gate.y-22,2,2,'#a75650');
+  rect(lx-3,gate.y-8,6,2,'#f4d8a2');
+ }
+ for(const side of [-29,7]){
+  rect(gate.x+side,gate.y-5,22,2,'#805645');rect(gate.x+side,gate.y-8,3,10,'#594644');
+  rect(gate.x+side+19,gate.y-8,3,10,'#594644');
+ }
+ // A flower garden and low split-rail fence flank the riverside walk.
+ for(const origin of [247]){
+  rect(origin,147,80,21,'#7d9c69');
+  for(let j=0;j<22;j++){const fx=origin+4+j*17%72,fy=150+j*7%15;rect(fx,fy,1,3,'#3d665a');rect(fx-1,fy,3,1,j%2?'#e4b684':'#f4d8a2')}
+  rect(origin,170,82,2,'#a96e50');for(let j=0;j<7;j++)rect(origin+j*13,166,3,9,'#805645');
+ }
+ for(let a=0;a<W;a+=4){
+  const bank=182+Math.round(Math.sin(a/39)*4);
+  rect(a,bank,4,H-bank,'#437b95');rect(a,bank,4,6,'#65a0ac');rect(a,bank,4,2,'#59845f');
+ }
+ for(let i=0;i<50;i++)rect((i*43+clock*4)%W,191+i%5*4,4+i%3,1,'#9cc7c4');
+ rect(169,178,22,27,'#805645');for(let i=0;i<9;i++)rect(170,178+i*3,20,2,'#cd9466');
+ for(const post of [168,190]){rect(post,176,3,8,'#805645');rect(post,199,3,8,'#805645')}
+ for(let i=0;i<3;i++){const bx=40+i*115+Math.sin(clock*.7+i)*8,by=146+Math.cos(clock+i)*4;rect(bx,by,1,3,ink);rect(bx-2,by+Math.round(Math.sin(clock*8)),2,2,gold);rect(bx+1,by,2,2,'#cd9466')}
+ person(85+Math.sin(clock*.22)*30,127,'#a75650',Math.floor(clock*3)%2);
+ person(272+Math.sin(clock*.18)*20,122,'#437b95',Math.floor(clock*3+1)%2);
+}
+function roomWidth(){return Math.max(W,buildings[room].entries.length*bay+16)}
+function exhibitX(i){return room===3?144+i*70:firstBay+i*bay}
+function cottage(){
+ rect(0,0,W,H,'#23283b');
+ rect(89,40,182,127,'#594644');rect(93,44,174,49,'#e4b684');
+ rect(93,93,174,70,'#cd9466');
+ for(let y=94;y<162;y+=8)rect(93,y,174,1,'#a96e50');
+ rect(93,88,174,5,'#805645');rect(95,46,170,3,'#a96e50');
+ for(const cx of [144,214]){
+  rect(cx-8,55,16,20,'#594644');rect(cx-6,57,12,16,'#9cc7c4');
+  rect(cx-1,57,2,16,'#e4b684');rect(cx-6,64,12,2,'#e4b684');
+ }
+ rect(106,75,42,17,'#805645');rect(109,78,36,8,'#cd9466');rect(109,86,36,4,'#e4b684');
+ rect(200,84,27,4,'#805645');rect(202,88,3,5,ink);rect(222,88,3,5,ink);
+ rect(207,81,11,3,'#f4d8a2');rect(246,81,8,9,'#a96e50');rect(243,73,13,9,'#59845f');
+ rect(119,119,122,21,'#a96e50');rect(121,121,118,1,gold);rect(121,137,118,1,gold);
+ rect(169,158,22,10,'#e4b684');rect(170,162,20,2,'#cd9466');
+}
+function practiceGround(){
+ rect(0,0,W,H,'#9bb77a');
+ for(let i=0;i<27;i++)tree(i*14,20+(i%3)*3);
+ rect(5,36,350,5,'#805645');
+ for(let i=0;i<18;i++)rect(6+i*20,31,3,14,'#594644');
+ rect(0,145,W,14,'#f4d8a2');rect(170,157,20,38,'#e4b684');
+ for(let i=0;i<skills.length;i++){
+  const sx=stationX(i), active=i===near;
+  rect(sx-26,48,52,96,'#7d9c69');rect(sx-24,50,48,92,'#e4b684');
+  rect(sx-18,54,36,71,'#cd9466');
+  rect(sx-2,67,4,22,'#805645');
+  for(const [size,color] of [[22,'#594644'],[18,'#f4d8a2'],[12,'#a75650'],[7,'#f4d8a2'],[3,trained.has(i)?'#437b95':'#a75650']]){
+   rect(sx-size/2,65-size/2,size,size,color);
+  }
+  rect(sx-16,123,32,15,active?'#30464c':'#805645');
+  rect(sx-14,125,28,11,active?'#9cc7c4':'#f4d8a2');
+  rect(sx-8,130,16,2,active?'#437b95':'#a96e50');
+  if(active && clock-activatedAt<.55){
+   const py=122-Math.min(1,(clock-activatedAt)/.4)*56;
+   rect(sx-1,py,3,5,'#315775');rect(sx,py+4,1,5,'#fff0cf');
+  }
+ }
+}
+function interior(){
+ if(room===practiceRoom){practiceGround();return}
+ if(room===3){cottage();return}
+ const length=roomWidth(), start=Math.floor(scrollX/20)*20;
+ rect(0,0,W,H,'#23283b');
+ brush.save();brush.translate(-scrollX,0);
+ rect(4,12,length-8,178,'#594644');rect(7,16,length-14,65,'#e4b684');
+ rect(7,79,length-14,105,'#a96e50');
+ for(let ry=80;ry<184;ry+=9){
+  rect(7,ry,length-14,1,'#805645');
+  for(let cx=start-60+(ry%2)*20;cx<start+W+20;cx+=40){
+   if(cx>7&&cx<length-7)rect(cx,ry,1,9,'#805645');
+  }
+ }
+ rect(5,74,length-10,5,'#805645');rect(8,18,length-16,3,'#a96e50');
+ rect(12,132,length-24,22,buildings[room].roof);rect(12,134,length-24,1,gold);rect(12,150,length-24,1,gold);
+ if(room===1){
+  rect(6,15,length-12,65,'#53617c');
+  for(let row=0;row<4;row++){
+   rect(6,20+row*12,length-12,2,'#65a0ac');
+   for(let sx=start-20;sx<start+W+20;sx+=9)rect(sx,23+row*12,6,4,row%2?'#d27d62':'#65a0ac');
+  }
+  rect(6,79,length-12,103,'#a96e50');
+  for(let stripe=start-start%40;stripe<start+W+40;stripe+=40){
+   rect(stripe,90,20,77,'#59845f');rect(stripe+20,90,20,77,'#7d9c69');
+  }
+  for(const line of [85,92,164,173])rect(6,line,length-12,1,'#fff0cf');
+ }
+ for(let i=0;i<buildings[room].entries.length;i++){
+  const cx=firstBay+i*bay;if(cx<scrollX-60||cx>scrollX+W+60)continue;
+  if(room===1){
+   rect(cx-12,52,25,21,'#30464c');rect(cx-8,57,17,11,'#65a0ac');rect(cx-2,73,4,8,ink);
+   continue;
+  }
+  rect(cx-40,22,4,52,'#a96e50');rect(cx-30,27,17,26,ink);rect(cx-28,29,13,21,'#9cc7c4');rect(cx-22,29,2,21,'#e4b684');rect(cx-28,39,13,2,'#e4b684');
+  rect(cx+20,34,15,18,'#805645');rect(cx+22,36,11,14,'#f4d8a2');rect(cx+24,40,7,1,'#a96e50');
+  if(room===2){
+   rect(cx-8,33,27,17,'#a96e50');rect(cx-6,35,23,13,'#3d665a');rect(cx-3,38,10,1,'#f4d8a2');rect(cx+1,42,11,1,'#f4d8a2');
+   rect(cx-17,62,34,18,'#805645');for(let j=0;j<9;j++)rect(cx-14+j*3,64+j%3,2,11-j%3,['#3d665a','#a75650','#cd9466'][j%3]);
+   rect(cx-18,76,36,3,'#cd9466');
+  }else{
+   rect(cx-18,74,36,5,'#594644');rect(cx-18,73,36,3,'#e4b684');rect(cx-16,79,3,6,'#805645');rect(cx+13,79,3,6,'#805645');
+   rect(cx-10,68,14,5,'#f4d8a2');rect(cx-9,69,5,1,'#cd9466');rect(cx+8,63,2,10,ink);rect(cx+5,61,8,4,gold);
+   if(room===0){rect(cx-14,54,21,14,ink);rect(cx-12,56,17,9,'#9cc7c4');rect(cx-6,68,4,4,'#3d665a')}
+  }
+ }
+ rect(8,180,length-16,4,'#cd9466');brush.restore();
+}
+function drawMap(){
+ if(room<0)outdoors();else interior();
+ const px=Math.round(x-scrollX),py=Math.round(y),step=walking?Math.floor(clock*8)%2:0;
+ rect(px-5,py,11,2,'#594644');
+ rect(px-4,py-9,9,8,'#23283b');rect(px-3,py-8,7,4,'#437b95');
+ rect(px-5,py-7+step,2,4,'#e4b684');rect(px+4,py-6-step,2,4,'#e4b684');
+ rect(px-3,py-3,3,4+step,'#363748');rect(px+1,py-3,3,5-step,'#363748');
+ rect(px-3,py-10,7,2,'#f3c875');
+ rect(px-4,py-17,9,6,'#363748');rect(px-3,py-18,6,2,'#594644');
+ if(facing!=='up'){
+  const shift=facing==='left'?-1:facing==='right'?1:0;
+  rect(px-3+shift,py-14,7,4,'#e4b684');rect(px-2+shift,py-10,5,1,'#cd9466');
+  if(facing!=='right')rect(px-2+shift,py-13,1,2,'#23283b');
+  if(facing!=='left')rect(px+2+shift,py-13,1,2,'#23283b');
+ }else{rect(px-3,py-13,7,3,'#594644');rect(px-2,py-8,5,4,'#a96e50')}
+}
+let renderer,scene,camera,texture;
+const screen=document.querySelector('#screen');
+try{
+ renderer=new THREE.WebGLRenderer({canvas:screen,antialias:false});renderer.setSize(W,H,false);
+ texture=new THREE.CanvasTexture(picture);texture.magFilter=THREE.NearestFilter;texture.minFilter=THREE.NearestFilter;texture.colorSpace=THREE.SRGBColorSpace;
+ scene=new THREE.Scene();camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,2);camera.position.z=1;
+ scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:texture})));
+}catch(error){renderer=null;screen.replaceWith(picture)}
+const directory=document.querySelector('#list');
+for(const b of buildings.slice(0,practiceRoom)){
+ const group=document.createElement('details'),heading=document.createElement('summary');heading.textContent=b.name;group.append(heading);
+ for(const e of b.entries){
+  const item=document.createElement('article'),title=document.createElement('h3'),meta=document.createElement('small'),body=document.createElement('p');
+  title.textContent=e.name;meta.textContent=e.meta||'';body.textContent=(e.details||[e.text]).join(' ');item.append(title,meta,body);group.append(item);
+ }
+ directory.append(group);
+}
+const skillsGroup=document.createElement('details'),skillsHeading=document.createElement('summary');
+skillsHeading.textContent='Skills';skillsGroup.append(skillsHeading,skillSheet());directory.append(skillsGroup);
+const exitLabel=document.createElement('span');exitLabel.className='exit-label';exitLabel.textContent='Town square';town.append(exitLabel);
+function changeScene(next){
+ exitLabel.hidden=next<0;exitLabel.classList.toggle('home-exit',next===3);
+ const outside=room;room=next;near=-1;note.hidden=true;mediaButton.hidden=true;scrollX=0;
+ document.querySelector('#home-portrait').hidden=room!==3;
+ if(room<0){x=outside<0?180:doors[outside].x;y=outside<0?141:Math.min(178,doors[outside].y+17)}
+ else{x=room===3||room===practiceRoom?180:firstBay;y=room===practiceRoom?163:room===3?146:142;visited.add(room)}
+ document.querySelector('#location').textContent=room<0?'Town square':landmarks[room];
+ contactIcons.hidden=room>=0;
+ document.querySelector('#progress').textContent=room<0?visited.size+' / '+buildings.length+' places explored':'Walk south to leave';
+ if(room===practiceRoom)document.querySelector('#progress').textContent='Step on a mat · Walk south to leave';
+ const labels=room<0?buildings:buildings[room].entries;
+ marks=labels.map((e,i)=>{
+  const sign=document.createElement('span');sign.textContent=room<0?entranceSigns[i]:e.name;sign.className=room<0?'office entrance-sign':'office exhibit';
+  sign.style.top=(room<0?doors[i].y+9:105)/H*100+'%';return sign;
+ });
+ signLayer.replaceChildren(...marks);
+ if(room===1){
+  for(const entry of labels){
+   const thumbnail=document.createElement('img');thumbnail.className='monitor';
+   thumbnail.src=entry.image;thumbnail.alt='';signLayer.append(thumbnail);
+  }
+ }
+ updateSigns();
+}
+function updateSigns(){
+ marks.forEach((sign,i)=>{
+  const sx=room<0?doors[i].x+24:room===practiceRoom?stationX(i):exhibitX(i)-scrollX;
+  sign.hidden=sx<-40||sx>W+40;sign.style.left=sx/W*100+'%';
+  if(room===1){
+   const thumbnail=signLayer.children[marks.length+i];thumbnail.hidden=sign.hidden;
+   thumbnail.style.left=(sx-8)/W*100+'%';
+  }
+ });
+}
+const keys={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+function walkable(a,b){
+ if(room===practiceRoom)return a>=5&&a<=355&&b>=92&&b<=184;
+ if(room===3)return a>=98&&a<=262&&b>=101&&b<=(Math.abs(a-180)<=10?164:156);
+ if(room>=0)return a>=12&&a<=roomWidth()-12&&b>=88&&b<=185;
+ return a>=4&&a<=356&&b>=28&&b<181&&!doors.some((d,i)=>Math.abs(a-d.x)<(i===3?22:34)&&b>d.y-(i===practiceRoom?28:i===3?32:49)&&b<d.y+2);
+}
+function move(dx,dy){
+ if(dx||dy)facing=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
+ if(walkable(x+dx,y))x+=dx;if(walkable(x,y+dy))y+=dy;
+ if(room<0){
+  const entry=doors.findIndex(d=>Math.abs(d.x-x)<8&&y>=d.y&&y<=d.y+6);
+  if(entry>=0&&dy<0){changeScene(entry);return}
+  return;
+ }
+ if(y>=(room===3?160:178)&&dy>0){changeScene(-1);return}
+ if(room===practiceRoom){
+  const station=skills.findIndex((_,i)=>Math.abs(x-stationX(i))<=16&&y>=121&&y<=140);
+  if(station!==near){
+   near=station;note.hidden=station<0;
+   if(station>=0){
+    trained.add(station);activatedAt=clock;
+    const [category,description]=skills[station];
+    note.querySelector('strong').textContent=category;
+    note.querySelector('small').textContent='';
+    note.querySelector('span').textContent=description;
+    document.querySelector('#progress').textContent=trained.size+' / '+skills.length+' stations visited · South to leave';
+   }
+  }
+  return;
+ }
+ const cameraLeft=Math.round(Math.max(0,Math.min(roomWidth()-W,x-W*.4)));
+ if(cameraLeft!==scrollX){scrollX=cameraLeft;updateSigns()}
+ const target=y<=(room===3?135:143)?marks.findIndex((_,i)=>Math.abs(x-exhibitX(i))<34):-1;
+ if(target===near)return;
+ near=target;note.hidden=near<0;mediaButton.hidden=room!==1||near<0;
+ if(near>=0){
+  const entry=buildings[room].entries[near];
+  if(room===1){
+   poster.src=entry.image;mediaLabel.textContent=projectSlides(entry)[0].kind==='image'?'View images':'View video';
+   mediaButton.setAttribute('aria-label',mediaLabel.textContent+' for '+entry.name);
+  }
+  note.querySelector('strong').textContent=entry.name;
+  note.querySelector('small').textContent=entry.meta;
+  note.querySelector('span').textContent=entry.text;
+ }
+}
+window.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||!keys[e.code])return;
+ if(document.activeElement!==document.body && document.activeElement!==town)return;
+ e.preventDefault();held.add(e.code);
+});
+window.addEventListener('keyup',e=>held.delete(e.code));
+let drag=null;
+town.addEventListener('pointerdown',e=>{
+ if(drag||e.button!==0||e.target.closest('a,button'))return;
+ town.focus({preventScroll:true});town.setPointerCapture(e.pointerId);
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};
+});
+town.addEventListener('pointermove',e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y,length=Math.hypot(dx,dy);
+ drag.dx=length>4?dx/length:0;drag.dy=length>4?dy/length:0;
+});
+town.addEventListener('lostpointercapture',e=>{if(drag?.id===e.pointerId)drag=null});
+function stop(){held.clear();drag=null}
+window.addEventListener('blur',stop);document.addEventListener('visibilitychange',stop);
+function frame(t){
+ const dt=Math.min((t-previous)/1000,.04);previous=t;
+ clock+=dt;
+ const dirs=new Set([...held].map(k=>keys[k]));
+ const dx=Number(dirs.has('right'))-Number(dirs.has('left'))+(drag?.dx||0);
+ const dy=Number(dirs.has('down'))-Number(dirs.has('up'))+(drag?.dy||0);
+ walking=Boolean(dx||dy);
+ const step=62*dt/Math.max(1,Math.hypot(dx,dy));move(dx*step,dy*step);
+ drawMap();if(renderer){texture.needsUpdate=true;renderer.render(scene,camera)}
+ requestAnimationFrame(frame);
+}
+changeScene(-1);requestAnimationFrame(frame);
+</script></body></html>
